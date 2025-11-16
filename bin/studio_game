@@ -1,0 +1,101 @@
+#!/usr/bin/env ruby
+
+begin
+require 'studio_game/player'
+require 'studio_game/game'
+require 'studio_game/treasure_trove'
+require 'studio_game/clumsy_player'
+require 'studio_game/berserk_player'
+rescue LoadError
+  $LOAD_PATH.unshift File.expand_path('../lib', __dir__)
+  retry
+end
+
+player1=StudioGame::Player.new("moe")
+player2=StudioGame::Player.new("larry",60)
+player3= StudioGame::Player.new("curly", 125)
+player4=StudioGame::Player.new("Alvin",100)
+player5=StudioGame::Player.new("Simon", 60)
+player6=StudioGame::Player.new("Theodore", 125)
+player7=StudioGame::Player.new("Alec", 32)
+player8=StudioGame::Player.new("Dani", 35)
+player9=StudioGame::Player.new("Maria", 20 )
+
+
+
+puts "*******"
+
+jogo1 = StudioGame::Game.new("Ludo")
+default_player_file = File.join(File.dirname(__FILE__), 'players.csv') #caso não seja informado qual o arquivo csv servirá de entrada de jogadores, o players.csv vai por padrão
+jogo1.load_players(ARGV.shift || default_player_file)
+#jogo1.add_player(player7)
+#jogo1.add_player(player8)
+#jogo1.add_player(player9)
+klutz=StudioGame::ClumsyPlayer.new("klutz", 105)
+jogo1.add_player(klutz)
+
+gutz = StudioGame::BerserkPlayer.new("berserker", 50)
+jogo1.add_player(gutz)
+
+loop do
+puts "How many games rounds? ('quit' or 'exit' to exit)"
+answer = gets.chomp.downcase
+
+case answer
+when /^\d+$/
+    jogo1.play(answer.to_i)
+when 'quit', 'exit'
+    jogo1.print_stats
+    break
+else
+    puts "Please enter a number or 'quit' or 'exit'"
+end
+end
+#jogo1.load_players("players.csv")
+jogo1.save_high_scores
+#jogo1.play(1) do 
+  #  jogo1.total_points >= 2000
+#end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#players = [player1, player2, player3]
+
+#puts("________________________________________________________________")
+=begin
+chipmunks = Game.new("Chipmunks")
+chipmunks.add_player(player4)
+chipmunks.add_player(player5)
+chipmunks.add_player(player6)
+chipmunks.play
+=end
+
+
+=begin
+knuckleheads = Game.new("Knuckleheads")
+knuckleheads.add_player(player1)
+knuckleheads.add_player(player2)
+knuckleheads.add_player(player3)
+knuckleheads.play(3)
+knuckleheads.print_stats
+=end
