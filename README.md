@@ -6,7 +6,7 @@ Jogo de terminal em Ruby com **jogadores, dados, tesouros e variações de jogad
 
 ---
 
-## 🚀 Instalação e execução
+## Instalação e execução
 
 ### Rodando direto do código-fonte
 No diretório do projeto:
