@@ -1,147 +1,67 @@
 # StudioGame (Alec)
-
-Jogo de terminal em Ruby com **jogadores, dados, tesouros e variações de jogadores** (Clumsy e Berserk), empacotado como gem.
-
-> Nome do gem (exemplo): `studio_game_alec`
-
+Terminal-based Ruby game with **players, dice, treasures, and player variations** (Clumsy and
+Berserk), packaged as a gem.
+> Gem name (example): studio_game_alec
 ---
-
-## Instalação e execução
-
-### Rodando direto do código-fonte
-No diretório do projeto:
-
-```bash
+## Installation and execution
+### Running directly from the source code
+Inside the project directory:
 ruby bin/studio_game
-```
-
-Se você não passar um arquivo de jogadores via CLI, o script usa o `players.csv` que fica em `bin/` por padrão.
-
-Também funciona passando um CSV na linha de comando:
-
-```bash
+If you don't provide a players file via CLI, the script uses players.csv in the bin/ folder by default.
+It also works by passing a CSV on the command line:
 ruby bin/studio_game my_favorite_players.csv
-```
-
-### Como gem (local)
-Empacote e instale localmente:
-
-```bash
+### As a gem (local)
+Package and install locally:
 gem build studio_game.gemspec
-gem install studio_game_alec-<versao>.gem
-```
-
-Depois rode:
-
-```bash
+gem install studio_game_alec-.gem
+Then run:
 studio_game
-```
-
-> No Windows, o executável será resolvido pelo RubyGems. Se preferir, rode: `ruby bin/studio_game`.
-
 ---
-
-## 📁 Estrutura do projeto
-
-```
+## Project structure
 games/
-├─ bin/
-│  ├─ studio_game          # script principal (tem shebang)
-│  └─ players.csv          # CSV padrão (nome,vida)
-├─ lib/
-│  └─ studio_game/
-│     ├─ auditable.rb
-│     ├─ berserk_player.rb
-│     ├─ clumsy_player.rb
-│     ├─ die.rb
-│     ├─ game.rb
-│     ├─ game_turn.rb
-│     ├─ loaded_die.rb
-│     ├─ playable.rb
-│     ├─ player.rb
-│     └─ treasure_trove.rb
-├─ spec/
-│  └─ studio_game/         # specs RSpec
-├─ LICENSE
-├─ README.md
-└─ studio_game.gemspec
-```
-
-- **Namespace:** todo o código vive dentro do módulo `StudioGame` para evitar colisões.
-- **bin/studio_game:** script CLI com shebang (`#!/usr/bin/env ruby`). Faz _fallback_ do `$LOAD_PATH` para `lib` quando usado fora da gem.
-- **lib/studio_game/**: código da biblioteca (classes/módulos).
-- **spec/**: testes RSpec.
-
+bin/
+studio_game
+players.csv
+lib/studio_game/
+auditable.rb
+berserk_player.rb
+clumsy_player.rb
+die.rb
+game.rb
+game_turn.rb
+loaded_die.rb
+playable.rb
+player.rb
+treasure_trove.rb
+spec/studio_game/
+LICENSE
+README.md
+studio_game.gemspec
 ---
-
-## 🧩 Conceitos principais
-
-- **Player** (`player.rb`): representa um jogador com `name`, `health`, coleta tesouros e calcula `score` (= `health` + `points`). Inclui o mixin **Playable**.
-- **Playable** (`playable.rb`): mixin com `w00t`, `blam` e `strong?` (altera/consulta `health` via getters/setters).
-- **TreasureTrove** (`treasure_trove.rb`): define `Treasure = Struct.new(:name,:points)` e a constante `TREASURES`; possui `.random`.
-- **Die/LoadedDie** (`die.rb`, `loaded_die.rb`): rolam valores (o carregado favorece 1,1,2,5,6,6). Ambos incluem **Auditable**.
-- **Auditable** (`auditable.rb`): imprime “Rolled a X (DieClass)” após cada rolagem.
-- **Game** (`game.rb`): agrega jogadores, carrega CSV, executa rodadas, soma pontos e salva _high scores_.
-- **GameTurn** (`game_turn.rb`): executa a lógica de um turno para um jogador (rola dado, aplica `blam/w00t/skip` e concede tesouro).
-- **ClumsyPlayer / BerserkPlayer**: variações de `Player` que modificam comportamento de `w00t` e de coleta de tesouros.
-
+## Main concepts
+- Player: name, health, treasures, score.
+- Playable mixin: w00t, blam, strong?.
+- TreasureTrove: treasures and .random.
+- Die / LoadedDie: rolls values; includes Auditable.
+- Auditable: logs rolls.
+- Game: loads CSV, runs rounds, writes high scores.
+- GameTurn: executes one turn.
+- ClumsyPlayer / BerserkPlayer: modified behaviors.
 ---
-
-## 🧪 Testes
-
-Rode todos os testes:
-
-```bash
+## Tests
 rspec
-```
-
-Principais coisas testadas:
-- Ordenação de jogadores por `score` (usa `<=>` em `Player`).
-- Cálculo de `points` e `score` (soma de tesouros + vida).
-- Efeitos de `w00t`/`blam` e força (`strong?`).
-- Lógica de turno com _stubs_ de dado (`allow_any_instance_of(LoadedDie).to receive(:roll).and_return(n)`).
-- Comportamentos de `ClumsyPlayer` e `BerserkPlayer`.
-
 ---
-
-## 📦 CSVs e caminhos
-
-- `bin/studio_game` resolve o CSV padrão assim:
-
-```ruby
-default_player_file = File.join(File.dirname(__FILE__), 'players.csv')
-game.load_players(ARGV.shift || default_player_file)
-```
-
-- Você pode passar um arquivo `.csv` via CLI como primeiro argumento.
-
-Formato do CSV:
-```
+## CSV Format
 Moe,100
 Larry,60
 Curly,125
-```
-
 ---
-
-## 🧾 High Scores
-
-Após sair do loop, o jogo grava `high_score.txt` com as entradas ordenadas. Cada linha é formatada por `Game#high_score_entry`:
-
-```
-<nome com padding de pontos> <score>
-```
-
+## High Scores
 ---
-
-## 🛠️ Dicas de desenvolvimento
-
-- Use `require 'studio_game/arquivo'` quando a gem estiver instalada.
-- No script binário, o `begin/rescue LoadError` faz _fallback_ para `$LOAD_PATH` local, útil fora da gem.
-- Para debugar I/O em testes, o spec redireciona `STDOUT` (`$stdout = StringIO.new`).
-
+## Development tips
+- Use require 'studio_game/file'
+- Fallback for $LOAD_PATH
+- Specs redirect STDOUT
 ---
-
-## 📚 Licença
-
-MIT – veja o arquivo `LICENSE`.
+## License
+MIT – see the LICENSE file.
